@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Cafe - Login</title>
+<style>
+  :root{
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --ink: #2c241b;
+    --muted: #8c7e71;
+    --border: #e8dfd5;
+    --pill-bg: #f5f0ea;
+    --pill-border: #e8dfd5;
+    --pill-active-bg: #2c241b;
+    --pill-active-ink: #ffffff;
+    --shadow-md: 0 12px 24px -8px rgba(44, 36, 27, 0.08);
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(circle at 85% 10%, #fff9f5 0%, var(--bg) 45%);
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+    padding: 40px 16px;
+  }
+
+  .wrap{
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+
+  .logo{
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin: 0 auto 20px;
+  }
+  .logo svg{ width: 26px; height: 26px; stroke: #fff; }
+
+  h1{
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 28px;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px 28px 28px;
+    box-shadow: var(--shadow-md);
+    text-align: left;
+  }
+
+  .card h2{
+    text-align:center;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 18px;
+  }
+
+  .roles{
+    display:flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .role-btn{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--pill-border);
+    background: var(--pill-bg);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+
+  .role-btn svg{ width:18px; height:18px; }
+
+  .role-btn.active{
+    background: var(--pill-active-bg);
+    border-color: var(--pill-active-bg);
+    color: var(--pill-active-ink);
+  }
+
+  .role-btn:not(.active):hover{
+    background: #ece2d6;
+  }
+
+  label.field-label{
+    display:none;
+  }
+
+  .field{
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .field input{
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+    transition: border-color .15s ease;
+  }
+
+  .field input::placeholder{ color: #a89e93; }
+
+  .field input:focus{
+    border-color: #c9bba9;
+  }
+
+  .field.password input{ padding-right: 44px; }
+
+  .toggle-eye{
+    position:absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background:none;
+    border:none;
+    cursor:pointer;
+    color: var(--muted);
+    display:flex;
+    align-items:center;
+  }
+  .toggle-eye svg{ width:19px; height:19px; }
+
+  .remember{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin: 4px 0 22px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .remember input[type="checkbox"]{
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    accent-color: var(--ink);
+    cursor:pointer;
+  }
+
+  .submit-btn{
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    background: var(--ink);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    transition: opacity .15s ease;
+  }
+  .submit-btn:hover{ opacity:.9; }
+  .submit-btn:disabled{ opacity:.6; cursor:not-allowed; }
+  .submit-btn svg{ width:17px; height:17px; }
+
+  .divider{
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0 18px;
+  }
+
+  .footer-note{
+    text-align:center;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .footer-note strong{
+    display:block;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  .error-msg{
+    background: #fbdada;
+    color: #b91c1c;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-msg.show{ display: block; }
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8h13a3 3 0 0 1 0 6h-1"/>
+        <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/>
+        <path d="M6 2v2M10 2v2M14 2v2"/>
+      </svg>
+    </div>
+
+    <h1>Smart Cafe</h1>
+    <p class="subtitle">Selamat datang kembali. Silahkan pilih<br>peran untuk masuk ke aplikasi.</p>
+
+    <div class="card">
+      <h2>Identifikasi Sistem</h2>
+
+      <div class="roles">
+        <button type="button" class="role-btn" data-role="kasir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="12" rx="2"/><path d="M6 9V7a6 6 0 0 1 12 0v2"/></svg>
+          Kasir
+        </button>
+        <button type="button" class="role-btn active" data-role="pemilik">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Pemilik
+        </button>
+        <button type="button" class="role-btn" data-role="gudang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Gudang
+        </button>
+        <button type="button" class="role-btn" data-role="absen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Absen
+        </button>
+      </div>
+
+      <form id="loginForm">
+        <div class="error-msg" id="errorMsg"></div>
+
+        <div class="field">
+          <input type="text" id="usernameInput" placeholder="Nama Pengguna" autocomplete="username" required>
+        </div>
+
+        <div class="field password">
+          <input type="password" id="passwordInput" placeholder="Sandi" autocomplete="current-password" required>
+          <button type="button" class="toggle-eye" id="toggleEye" aria-label="Tampilkan sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <label class="remember">
+          <input type="checkbox" id="rememberMe">
+          Ingatkan Saya
+        </label>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          Masuk
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <hr class="divider">
+
+      <p class="footer-note">
+        Akses hanya diizinkan oleh sistem.
+        <strong>Hubungi Administrator untuk masalah kredensial.</strong>
+      </p>
+    </div>
+  </div>
+
+<script>
+  // ===== KONFIGURASI API =====
+  const API_BASE = 'http://localhost:8000/api';
+
+  // ===== PILIH ROLE =====
+  document.querySelectorAll('.role-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // ===== TOGGLE PASSWORD =====
+  const toggleEye    = document.getElementById('toggleEye');
+  const passwordInput = document.getElementById('passwordInput');
+  toggleEye.addEventListener('click', () => {
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+  });
+
+  // ===== SUBMIT LOGIN =====
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const role     = document.querySelector('.role-btn.active').dataset.role;
+    const username = document.getElementById('usernameInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const errorMsg = document.getElementById('errorMsg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    errorMsg.classList.remove('show');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Memproses...';
+
+    try {
+      const response = await fetch(`${API_BASE}/login`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body:    JSON.stringify({ username, password, role }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        errorMsg.textContent = data.message || 'Login gagal. Periksa kembali data Anda.';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      // Simpan token & data user
+      localStorage.setItem('smartcafe_token', data.token);
+      localStorage.setItem('smartcafe_user',  JSON.stringify(data.user));
+
+      // Redirect berdasarkan role
+      if (role === 'pemilik') {
+        window.location.href = 'Owner/dashboardOwner.html';
+      } else if (role === 'kasir') {
+        window.location.href = 'Cashier/cashierPOS.html';
+      } else if (role === 'gudang') {
+        window.location.href = 'Storage/storage.html';
+      } else {
+        window.location.href = 'Absent/absentMobile.html';
+      }
+
+    } catch (err) {
+      errorMsg.textContent = 'Tidak dapat terhubung ke server. Pastikan server Laravel berjalan.';
+      errorMsg.classList.add('show');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Masuk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    }
+  });
+
+  // Jika sudah login, redirect langsung
+  const savedToken = localStorage.getItem('smartcafe_token');
+  const savedUser  = JSON.parse(localStorage.getItem('smartcafe_user') || 'null');
+  if (savedToken && savedUser) {
+    if (savedUser.role === 'pemilik') window.location.href = 'Owner/dashboardOwner.html';
+    else if (savedUser.role === 'kasir') window.location.href = 'Cashier/cashierPOS.html';
+    else if (savedUser.role === 'gudang') window.location.href = 'Storage/storage.html';
+    else window.location.href = 'Absent/absentMobile.html';
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Cafe - Staff Directory</title>
+<link rel="stylesheet" href="../style.css">
+
+<style>
+.feedback-card { background: var(--icon-bg); border-radius: 14px; padding: 18px; margin-top: 20px; }
+.feedback-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.feedback-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+.feedback-bottom { display: flex; align-items: center; justify-content: space-between; }
+.stars { display: flex; gap: 3px; color: #c9bba9; }
+.stars svg { width: 17px; height: 17px; }
+.send-btn { background: none; border: none; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: var(--ink); cursor: pointer; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.4); z-index: 999;
+  opacity: 0; visibility: hidden; transition: 0.2s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-overlay.show { opacity: 1; visibility: visible; }
+.logout-modal {
+  background: #fff; width: 90%; max-width: 400px; border-radius: 20px;
+  padding: 32px 24px; text-align: center;
+  transform: translateY(20px); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+.modal-overlay.show .logout-modal { transform: translateY(0); }
+.logout-modal h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.logout-modal p { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+.logout-actions { display: flex; gap: 12px; }
+.logout-btn {
+  flex: 1; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 15px; border: none; cursor: pointer; transition: opacity 0.15s;
+}
+.logout-btn:hover { opacity: 0.85; }
+.btn-cancel { background: #f0e6da; color: var(--ink); }
+.btn-danger { background: var(--red-bg); color: var(--red-ink); }
+.btn-primary { background: var(--ink); color: #fff; }
+
+.form-group { text-align: left; margin-bottom: 16px; }
+.form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+.form-group input, .form-group select {
+  width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; box-sizing: border-box; font-family: inherit; outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--ink); }
+
+</style>
+
+</head>
+<body>
+
+  <header class="topnav">
+    <div class="topnav-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 0 1 0 6h-1"/><path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+      Smart Cafe
+    </div>
+    <div class="topnav-right" style="gap: 12px; display: flex;">
+      <div class="avatar-round" id="avatarBtn" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;"></div>
+      <button id="logoutBtn" style="background:none; border:none; cursor:pointer; color:var(--red-ink); display:flex; align-items:center; justify-content:center; padding:8px; border-radius:50%; background:#fbdada;" aria-label="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="role-box">
+        <div class="role-label">Owner Role</div>
+        <div class="role-name">Alex Thompson</div>
+        <span class="role-tag">CAFE CENTRAL</span>
+      </div>
+
+      <nav class="menu">
+        <a class="menu-item" href="dashboardOwner.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="menu-item" href="menuManage.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="9" width="20" height="12" rx="2" />
+            <path d="M6 9V7a6 6 0 0 1 12 0v2" />
+          </svg>
+          Menu
+        </a>
+        <a class="menu-item active" href="employeeManagement.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+          </svg>
+          Staff
+        </a>
+        <a class="menu-item" href="inventoryMonitor.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Gudang
+        </a>
+        <a class="menu-item" href="report.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          Laporan
+        </a>
+
+      </nav>
+
+      <div class="feedback-card">
+        <h4>System Feedback</h4>
+        <p>How easy was it to use the system today?</p>
+        <div class="feedback-bottom">
+          <div class="stars">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+          </div>
+          <button class="send-btn">SEND</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+
+      <div class="page-header">
+        <div>
+          <h1>Staff Directory</h1>
+          <div class="sub">Manage your team members and their roles.</div>
+        </div>
+        <button class="btn btn-dark" id="addEmployeeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add Employee
+        </button>
+      </div>
+
+      <!-- FILTER + TABLE -->
+      <div class="content-row">
+        <div class="filter-panel">
+          <div class="filter-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/></svg>
+            Filter by Role
+          </div>
+          <div class="filter-option active" data-role="all">All Staff</div>
+          <div class="filter-option" data-role="barista">Barista</div>
+          <div class="filter-option" data-role="kasir">Kasir</div>
+          <div class="filter-option" data-role="inventory">Inventory</div>
+          <div class="filter-option" data-role="management">Management</div>
+        </div>
+
+        <div class="table-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>EMPLOYEE</th>
+                <th>ROLE</th>
+                <th>STATUS</th>
+                <th style="text-align:right;">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody">
+              <tr data-role="kasir">
+                <td>
+                  <div class="emp-cell">
+                    <div class="emp-avatar"></div>
+                    <div>
+                      <div class="emp-name">Maya Sari</div>
+                      <div class="emp-email">maya.s@smartcafe.id</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-pill kasir">Kasir</span></td>
+                <td><span class="status-cell on-shift"><span class="dot"></span>On Shift</span></td>
+                <td style="text-align:right;">
+                  <button class="delete-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6h14Z"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="barista">
+                <td>
+                  <div class="emp-cell">
+                    <div class="emp-avatar"></div>
+                    <div>
+                      <div class="emp-name">Budi Santoso</div>
+                      <div class="emp-email">budi.s@smartcafe.id</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-pill barista">Barista</span></td>
+                <td><span class="status-cell off-shift"><span class="dot"></span>Off Shift</span></td>
+                <td style="text-align:right;">
+                  <button class="delete-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6h14Z"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="inventory">
+                <td>
+                  <div class="emp-cell">
+                    <div class="emp-avatar"></div>
+                    <div>
+                      <div class="emp-name">Rian Hidayat</div>
+                      <div class="emp-email">rian.h@smartcafe.id</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-pill inventory">Inventory</span></td>
+                <td><span class="status-cell on-shift"><span class="dot"></span>On Shift</span></td>
+                <td style="text-align:right;">
+                  <button class="delete-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6h14Z"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="management">
+                <td>
+                  <div class="emp-cell">
+                    <div class="emp-avatar"></div>
+                    <div>
+                      <div class="emp-name">Sinta Dewi</div>
+                      <div class="emp-email">sinta.d@smartcafe.id</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-pill management">Management</span></td>
+                <td><span class="status-cell on-break"><span class="dot"></span>On Break</span></td>
+                <td style="text-align:right;">
+                  <button class="delete-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6h14Z"/></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-footer">
+            <span id="tableFooterText">Showing 4 of 24 staff members</span>
+            <div class="pager">
+              <button aria-label="Sebelumnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button class="active">1</button>
+              <button>2</button>
+              <button aria-label="Selanjutnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY CARDS -->
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="summary-label">Total Staff</div>
+          <div class="summary-value">24</div>
+          <div class="summary-note positive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>
+            +2 since last month
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Currently On Shift</div>
+          <div class="summary-value">8</div>
+          <div class="summary-note">Full coverage achieved</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Attendance Rate</div>
+          <div class="summary-value">98%</div>
+          <div class="summary-note" style="color:var(--green);">High productivity week</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== ADD EMPLOYEE MODAL ===== -->
+  <div class="modal-overlay" id="addEmployeeModal">
+    <div class="logout-modal">
+      <h3>Tambah Karyawan</h3>
+      <p style="margin-bottom: 20px;">Masukkan detail karyawan baru.</p>
+      
+      <div class="form-group">
+        <label>Nama Karyawan</label>
+        <input type="text" id="addEmpName" placeholder="Contoh: John Doe">
+      </div>
+      
+      <div class="form-group">
+        <label>Email Karyawan</label>
+        <input type="email" id="addEmpEmail" placeholder="contoh@smartcafe.id">
+      </div>
+      
+      <div class="form-group">
+        <label>Role</label>
+        <select id="addEmpRole">
+          <option value="barista">Barista</option>
+          <option value="kasir">Kasir</option>
+          <option value="inventory">Inventory</option>
+          <option value="management">Management</option>
+        </select>
+      </div>
+
+      <div class="logout-actions">
+        <button class="logout-btn btn-cancel" id="cancelAddEmpBtn">Batal</button>
+        <button class="logout-btn btn-primary" id="confirmAddEmpBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LOGOUT MODAL ===== -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="logout-modal">
+      <h3>Konfirmasi Logout</h3>
+      <p>Apakah Anda yakin ingin keluar dari sistem?</p>
+      <div class="logout-actions">
+        <button class="logout-btn btn-cancel" id="cancelLogoutBtn">Batal</button>
+        <button class="logout-btn btn-danger" id="confirmLogoutBtn">Ya, Logout</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = 'http://localhost:8000/api';
+  function getToken() { return localStorage.getItem('smartcafe_token'); }
+  function getUser()  { return JSON.parse(localStorage.getItem('smartcafe_user') || 'null'); }
+
+  if (!getToken() || !getUser()) { window.location.href = '../login.html'; }
+
+  // Avatar & logout
+  const _user = getUser();
+  const avatarBtn = document.getElementById('avatarBtn');
+  if (_user && avatarBtn) {
+    avatarBtn.textContent = _user.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  }
+  
+  const logoutModal = document.getElementById('logoutModal');
+  if (logoutModal) {
+    const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+    const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+    document.getElementById('logoutBtn').addEventListener('click', () => logoutModal.classList.add('show'));
+    cancelLogoutBtn.addEventListener('click', () => logoutModal.classList.remove('show'));
+    logoutModal.addEventListener('click', (e) => { if(e.target === logoutModal) logoutModal.classList.remove('show'); });
+    confirmLogoutBtn.addEventListener('click', async () => {
+      logoutModal.classList.remove('show');
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${typeof getToken === 'function' ? getToken() : (typeof _token !== 'undefined' ? _token : '')}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  } else {
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (!confirm('Yakin ingin logout?')) return;
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${_token}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  }
+
+  async function apiFetch(url, opts = {}) {
+    return fetch(`${API_BASE}${url}`, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${getToken()}`, ...(opts.headers || {}) }
+    });
+  }
+
+  /* ===== RENDER TABLE ===== */
+  const tbody = document.getElementById('staffTableBody');
+  const tableFooterText = document.getElementById('tableFooterText');
+  let allEmployees = [];
+  let currentFilter = 'all';
+
+  const statusLabels = { on_shift: 'On Shift', off_shift: 'Off Shift', on_break: 'On Break' };
+  const statusClass  = { on_shift: 'on-shift', off_shift: 'off-shift', on_break: 'on-break' };
+  const roleLabels   = { barista: 'Barista', kasir: 'Kasir', inventory: 'Inventory', management: 'Management' };
+
+  function renderTable(employees) {
+    if (!employees.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:30px;">Tidak ada data karyawan.</td></tr>`;
+      tableFooterText.textContent = 'Showing 0 staff members';
+      return;
+    }
+    tbody.innerHTML = employees.map(emp => `
+      <tr data-role="${emp.role}" data-id="${emp.id}">
+        <td>
+          <div class="emp-cell">
+            <div class="emp-avatar" style="display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;">${emp.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}</div>
+            <div>
+              <div class="emp-name">${emp.name}</div>
+              <div class="emp-email">${emp.email}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="role-pill ${emp.role}">${roleLabels[emp.role] || emp.role}</span></td>
+        <td><span class="status-cell ${statusClass[emp.status] || ''}"><span class="dot"></span>${statusLabels[emp.status] || emp.status}</span></td>
+        <td style="text-align:right;">
+          <button class="edit-btn" data-id="${emp.id}" data-name="${emp.name}" data-email="${emp.email}" data-role="${emp.role}" style="margin-right: 5px; color: var(--primary); background: transparent; border: none; cursor: pointer;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </button>
+          <button class="delete-btn" data-id="${emp.id}" data-name="${emp.name}" style="color: var(--danger); background: transparent; border: none; cursor: pointer;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6h14Z"/></svg>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+    tableFooterText.textContent = `Showing ${employees.length} staff members`;
+    attachActionListeners();
+  }
+
+  function attachActionListeners() {
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const empId   = btn.dataset.id;
+        const empName = btn.dataset.name;
+        if (!confirm(`Yakin ingin menghapus "${empName}" dari daftar staff?\nTindakan ini tidak dapat dibatalkan.`)) return;
+        try {
+          const res = await apiFetch(`/employees/${empId}`, { method: 'DELETE' });
+          if (res.ok) {
+            allEmployees = allEmployees.filter(e => e.id != empId);
+            applyFilter();
+            alert(`"${empName}" berhasil dihapus.`);
+          } else {
+            alert('Gagal menghapus karyawan.');
+          }
+        } catch(e) { alert('Error: ' + e.message); }
+      });
+    });
+
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const empId   = btn.dataset.id;
+        const oldName = btn.dataset.name;
+        const oldEmail = btn.dataset.email;
+        const oldRole = btn.dataset.role;
+
+        const name = prompt('Edit Nama Karyawan:', oldName);
+        if (name === null) return;
+        const email = prompt('Edit Email Karyawan:', oldEmail);
+        if (email === null) return;
+        const role = prompt('Edit Role (barista/kasir/inventory/management):', oldRole);
+        if (role === null) return;
+
+        if (!['barista','kasir','inventory','management'].includes(role)) {
+          alert('Role tidak valid!'); return;
+        }
+
+        try {
+          const res = await apiFetch(`/employees/${empId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ name, email, role })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            allEmployees = allEmployees.map(e => e.id == empId ? { ...e, name, email, role } : e);
+            applyFilter();
+            alert(`Karyawan "${name}" berhasil diupdate!`);
+          } else {
+            alert(data.message || 'Gagal update karyawan.');
+          }
+        } catch(e) { alert('Error: ' + e.message); }
+      });
+    });
+  }
+
+  function applyFilter() {
+    const filtered = currentFilter === 'all'
+      ? allEmployees
+      : allEmployees.filter(e => e.role === currentFilter);
+    renderTable(filtered);
+  }
+
+  async function loadEmployees() {
+    try {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const [resEmp, resAtt] = await Promise.all([
+        apiFetch('/employees'),
+        apiFetch('/attendance/all?date=' + todayStr)
+      ]);
+      
+      let attRecords = [];
+      if (resAtt.ok) {
+        const attData = await resAtt.json();
+        attRecords = attData.records || [];
+      }
+      
+      if (resEmp.ok) {
+        let employeesData = await resEmp.json();
+        allEmployees = employeesData.map(emp => {
+          const att = attRecords.find(r => r.employee_name === emp.name);
+          let realStatus = 'off_shift';
+          if (att) {
+             if (att.check_in && !att.check_out) realStatus = 'on_shift';
+          }
+          return { ...emp, status: realStatus };
+        });
+        applyFilter();
+      }
+    } catch(e) { console.error('Gagal load employees:', e); }
+  }
+
+  /* ===== FILTER ===== */
+  document.querySelectorAll('.filter-option').forEach(option => {
+    option.addEventListener('click', () => {
+      document.querySelectorAll('.filter-option').forEach(o => o.classList.remove('active'));
+      option.classList.add('active');
+      currentFilter = option.dataset.role;
+      applyFilter();
+    });
+  });
+
+  /* ===== ADD EMPLOYEE ===== */
+  const addEmpModal = document.getElementById('addEmployeeModal');
+  const cancelAddEmpBtn = document.getElementById('cancelAddEmpBtn');
+  const confirmAddEmpBtn = document.getElementById('confirmAddEmpBtn');
+
+  document.getElementById('addEmployeeBtn').addEventListener('click', () => {
+    document.getElementById('addEmpName').value = '';
+    document.getElementById('addEmpEmail').value = '';
+    document.getElementById('addEmpRole').value = 'barista';
+    addEmpModal.classList.add('show');
+  });
+
+  cancelAddEmpBtn.addEventListener('click', () => addEmpModal.classList.remove('show'));
+  addEmpModal.addEventListener('click', (e) => { if (e.target === addEmpModal) addEmpModal.classList.remove('show'); });
+
+  confirmAddEmpBtn.addEventListener('click', async () => {
+    const name = document.getElementById('addEmpName').value.trim();
+    const email = document.getElementById('addEmpEmail').value.trim();
+    const role = document.getElementById('addEmpRole').value;
+
+    if (!name || !email) {
+      alert('Nama dan Email wajib diisi!');
+      return;
+    }
+
+    confirmAddEmpBtn.disabled = true;
+    confirmAddEmpBtn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await apiFetch('/employees', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, role })
+      });
+      const data = await res.json();
+      
+      if (res.ok) {
+        allEmployees.push({ ...data.employee, status: 'off_shift' });
+        applyFilter();
+        addEmpModal.classList.remove('show');
+        alert(`Karyawan "${name}" berhasil ditambahkan!`);
+      } else {
+        alert(data.message || 'Gagal menambahkan karyawan.');
+      }
+    } catch(e) {
+      alert('Error: ' + e.message);
+    } finally {
+      confirmAddEmpBtn.disabled = false;
+      confirmAddEmpBtn.textContent = 'Simpan';
+    }
+  });
+
+  /* ===== NAV AKTIF ===== */
+  document.querySelectorAll('.menu-item, .nav-link').forEach(item => {
+    item.addEventListener('click', () => {
+      let group = '.menu-item';
+      if (item.classList.contains('nav-link')) group = '.nav-link';
+      document.querySelectorAll(group).forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  /* ===== PAGINATION (UI only) ===== */
+  document.querySelectorAll('.pager button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!/^\d+$/.test(btn.textContent.trim())) return;
+      document.querySelectorAll('.pager button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  loadEmployees();
+</script>
+</body>
+</html>
+

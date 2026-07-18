@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Smart Cafe - Absensi</title>
+<style>
+  :root{
+    --bg: #f7f1ec;
+    --card: #ffffff;
+    --ink: #1c1a17;
+    --muted: #8a8078;
+    --border: #e7dfd6;
+    --icon-bg: #eee5da;
+    --green-bg: #dcefe1;
+    --green-ink: #2f7d4f;
+    --red-bg: #fbdada;
+    --red-ink: #b91c1c;
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html, body{
+    background: var(--bg);
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  .screen{
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    display:flex;
+    flex-direction:column;
+    padding-bottom: 90px;
+    position:relative;
+  }
+  
+  /* Desktop Preview subtle shadow/border */
+  @media (min-width: 500px) {
+    body {
+      background: #eee8e3;
+    }
+    .screen {
+      box-shadow: 0 0 30px rgba(0,0,0,0.05);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+  }
+
+  /* ===== HEADER ===== */
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-brand{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .header-brand svg{ width:24px; height:24px; }
+
+  .avatar-round{
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #cbb9a4;
+    flex-shrink:0;
+  }
+
+  /* ===== GREETING ===== */
+  .greeting-block{
+    padding: 24px 20px 0;
+  }
+  .greeting-sub{
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .clock{
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .date-text{
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+
+  /* ===== GPS CARD ===== */
+  .gps-card{
+    margin: 0 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: var(--bg);
+  }
+  .gps-left{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .gps-icon{
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--green-bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .gps-icon svg{ width:19px; height:19px; stroke: var(--green-ink); }
+  .gps-title{ font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+  .gps-sub{ font-size: 13.5px; color: var(--muted); }
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--green-bg);
+    color: var(--green-ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space:nowrap;
+  }
+  .status-pill .dot{ width:7px; height:7px; border-radius:50%; background: currentColor; }
+
+  /* ===== MASUK CARD (main action) ===== */
+  .main-action{
+    margin: 0 20px 18px;
+    background: var(--ink);
+    border-radius: 22px;
+    padding: 24px;
+    color: #fff;
+    cursor:pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+  }
+  .main-action:active{ transform: scale(0.97); }
+  .main-action-left {
+    text-align: left;
+  }
+  .main-action .icon-circle{
+    width: 52px;
+    height: 52px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .main-action .icon-circle svg{ width:26px; height:26px; }
+  .main-action h2{
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .main-action .shift-info{
+    font-size: 14.5px;
+    color: #cfc6bb;
+  }
+
+  /* ===== SECONDARY ACTIONS ===== */
+  .secondary-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 0 20px 26px;
+  }
+  .secondary-card{
+    border-radius: 18px;
+    padding: 22px 16px;
+    text-align:center;
+  }
+  .secondary-card.active{
+    background: #e4dcc9;
+  }
+  .secondary-card.locked{
+    background: #efe8e0;
+  }
+  .secondary-card svg{
+    width: 26px;
+    height: 26px;
+    margin-bottom: 12px;
+  }
+  .secondary-card.active svg{ stroke: var(--ink); }
+  .secondary-card.locked svg{ stroke: var(--muted); }
+  .secondary-card h3{
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .secondary-card.locked h3{ color: var(--muted); }
+  .secondary-card p{
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  /* ===== RIWAYAT SECTION ===== */
+  .section-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 0 20px;
+    margin-bottom: 14px;
+  }
+  .section-header h3{
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .section-header .link{
+    font-size: 14.5px;
+    color: var(--muted);
+    cursor:pointer;
+  }
+
+  .history-list{
+    display:flex;
+    flex-direction:column;
+    gap: 12px;
+    padding: 0 20px;
+    margin-bottom: 26px;
+  }
+  .history-item{
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .history-date-box{
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid #d8cdbf;
+    border-radius: 12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 19px;
+    font-weight: 700;
+    flex-shrink:0;
+    background:#fff;
+  }
+  .history-info{ flex:1; }
+  .history-full-date{
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .history-time-range{
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .history-right{
+    text-align:right;
+  }
+  .history-duration{
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .history-badge{
+    display:inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .history-badge.ontime{ background: var(--green-bg); color: var(--green-ink); }
+  .history-badge.late{ background: var(--red-bg); color: var(--red-ink); }
+
+  /* ===== FEEDBACK CARD ===== */
+  .feedback-card{
+    margin: 0 20px 20px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 18px;
+  }
+  .feedback-card h4{
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .feedback-card p{
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .feedback-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .stars{ display:flex; gap: 5px; }
+  .stars svg{
+    width: 24px;
+    height: 24px;
+    stroke: #c9bba9;
+    fill: none;
+    cursor:pointer;
+    transition: fill .1s ease, stroke .1s ease;
+  }
+  .stars svg.selected{
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+  .kirim-btn{
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor:pointer;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav{
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content: space-around;
+    padding: 14px 12px 18px;
+    z-index: 10;
+  }
+  .nav-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--muted);
+    cursor:pointer;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .nav-item svg{ width:20px; height:20px; }
+  .nav-item.active{
+    background: var(--ink);
+    color: #fff;
+  }
+  
+  .view-section{
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .view-section.active{
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="screen">
+    
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+      <div class="header-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 0 1 0 6h-1"/><path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+        Smart Cafe
+      </div>
+      <div style="display:flex; align-items:center; gap: 12px;">
+        <div class="avatar-round" id="userAvatar"></div>
+        <button id="logoutBtn" style="background:none; border:none; cursor:pointer; color:var(--red-ink); display:flex; align-items:center; justify-content:center; padding:6px; border-radius:50%; background:var(--red-bg);" aria-label="Logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== HOME VIEW ===== -->
+    <div id="homeView" class="view-section active">
+      <!-- ===== GREETING ===== -->
+    <div class="greeting-block">
+      <div class="greeting-sub">Selamat datang, Alex</div>
+      <div class="clock" id="clock">14:34</div>
+      <div class="date-text" id="dateText">Monday, June 22</div>
+    </div>
+
+    <!-- ===== GPS STATUS ===== -->
+    <div class="gps-card">
+      <div class="gps-left">
+        <div class="gps-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <div class="gps-title">GPS Status</div>
+          <div class="gps-sub">Lokasi di Cafe Central</div>
+        </div>
+      </div>
+      <span class="status-pill"><span class="dot"></span>ACTIVE</span>
+    </div>
+
+    <!-- ===== MAIN ACTION: MASUK ===== -->
+    <div class="main-action">
+      <div class="main-action-left">
+        <h2>Masuk</h2>
+        <div class="shift-info">Shift mulai 09:00 AM</div>
+      </div>
+      <div class="icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/><path d="M13 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/></svg>
+      </div>
+    </div>
+
+    <!-- ===== SECONDARY ACTIONS ===== -->
+    <div class="secondary-row">
+      <div class="secondary-card active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="8" height="20" rx="2"/><path d="M6 8h8M6 16h8"/></svg>
+        <h3>Istirahat</h3>
+        <p>tersisa 15 mins</p>
+      </div>
+      <div class="secondary-card locked">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h13M15 6l6 6-6 6"/><path d="M9 21H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+        <h3>Keluar</h3>
+        <p>Terkunci sampai 05:00 PM</p>
+      </div>
+    </div>
+
+    <!-- ===== RIWAYAT TERKINI ===== -->
+    <div class="section-header">
+      <h3>Riwayat Terkini</h3>
+      <span class="link">Lihat semua</span>
+    </div>
+
+    <div class="history-list">
+      <div class="history-item">
+        <div class="history-date-box">23</div>
+        <div class="history-info">
+          <div class="history-full-date">Oct 23, 2023</div>
+          <div class="history-time-range">08:58 AM - 05:12 PM</div>
+        </div>
+        <div class="history-right">
+          <div class="history-duration">8h 14m</div>
+          <span class="history-badge ontime">TEPAT WAKTU</span>
+        </div>
+      </div>
+
+      <div class="history-item">
+        <div class="history-date-box">22</div>
+        <div class="history-info">
+          <div class="history-full-date">Oct 22, 2023</div>
+          <div class="history-time-range">09:05 AM - 05:30 PM</div>
+        </div>
+        <div class="history-right">
+          <div class="history-duration">8h 25m</div>
+          <span class="history-badge late">TERLAMBAT</span>
+        </div>
+      </div>
+
+      <div class="history-item">
+        <div class="history-date-box">21</div>
+        <div class="history-info">
+          <div class="history-full-date">Oct 21, 2023</div>
+          <div class="history-time-range">08:45 AM - 05:00 PM</div>
+        </div>
+        <div class="history-right">
+          <div class="history-duration">8h 15m</div>
+          <span class="history-badge ontime">TEPAT WAKTU</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FEEDBACK ===== -->
+    <div class="feedback-card">
+      <h4>Bagaimana pengalaman Anda menggunakan aplikasi hari ini?</h4>
+      <p>Masukan Anda membantu kami berkembang.</p>
+      <div class="feedback-bottom">
+        <div class="stars" id="starsWrap">
+          <svg viewBox="0 0 24 24" stroke-width="1.5" data-value="1"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" stroke-width="1.5" data-value="2"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" stroke-width="1.5" data-value="3"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" stroke-width="1.5" data-value="4"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" stroke-width="1.5" data-value="5"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z"/></svg>
+        </div>
+        <button class="kirim-btn">Kirim</button>
+      </div>
+    </div>
+    </div> <!-- END HOME VIEW -->
+
+    <!-- ===== HISTORY VIEW ===== -->
+    <div id="historyView" class="view-section">
+      <div class="section-header" style="margin-top:24px;">
+        <h3>Semua Riwayat Absensi</h3>
+      </div>
+      <div class="history-list" id="fullHistoryList">
+        <p style="text-align:center;color:var(--muted);padding:20px;">Memuat riwayat...</p>
+      </div>
+    </div> <!-- END HISTORY VIEW -->
+
+    <!-- ===== PROFILE VIEW ===== -->
+    <div id="profileView" class="view-section">
+      <div style="padding: 40px 20px; text-align:center;">
+        <div class="avatar-round" id="profileAvatar" style="width:88px;height:88px;margin:0 auto 20px;font-size:28px;background:var(--ink);color:#fff;"></div>
+        <h2 id="profileName" style="font-size:26px;font-weight:700;margin-bottom:6px;">Nama</h2>
+        <p id="profileRole" style="color:var(--muted);font-size:16px;margin-bottom:40px;">Karyawan</p>
+        
+        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;text-align:left;margin-bottom:24px;">
+          <h4 style="margin-bottom:14px;font-size:16px;">Pengaturan Akun</h4>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+            <span style="font-weight:600;">Bahasa</span>
+            <span style="color:var(--muted);">Indonesia</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <span style="font-weight:600;">Notifikasi</span>
+            <span style="color:var(--green-ink);font-weight:600;">Aktif</span>
+          </div>
+        </div>
+
+        <button id="profileLogoutBtn" style="background:var(--red-bg);color:var(--red-ink);border:none;padding:16px;border-radius:14px;font-weight:700;font-size:16px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout dari Aplikasi
+        </button>
+      </div>
+    </div> <!-- END PROFILE VIEW -->
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="bottom-nav">
+      <div class="nav-item active" data-target="homeView">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        Masuk
+      </div>
+      <div class="nav-item" data-target="historyView">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        Riwayat
+      </div>
+      <div class="nav-item" data-target="profileView">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+        Profil
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  const API_BASE = 'http://localhost:8000/api';
+  function getToken() { return localStorage.getItem('smartcafe_token'); }
+  function getUser()  { return JSON.parse(localStorage.getItem('smartcafe_user') || 'null'); }
+
+  // Cek auth
+  const _token = getToken();
+  const _user  = getUser();
+  if (!_token || !_user) { window.location.href = 'absent login.html'; }
+
+  // Tampilkan nama user
+  const greetingEl = document.querySelector('.greeting-sub');
+  if (greetingEl && _user) greetingEl.textContent = 'Selamat datang, ' + _user.name.split(' ')[0];
+
+  const initials = _user ? _user.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'U';
+  
+  const avatarEl = document.getElementById('userAvatar');
+  if (_user && avatarEl) {
+    avatarEl.textContent = initials;
+    avatarEl.style.display = 'flex';
+    avatarEl.style.alignItems = 'center';
+    avatarEl.style.justifyContent = 'center';
+    avatarEl.style.fontWeight = 'bold';
+    avatarEl.style.fontSize = '18px';
+  }
+
+  // Set Profile Tab info
+  const profileAvatar = document.getElementById('profileAvatar');
+  if(profileAvatar) {
+    profileAvatar.textContent = initials;
+    profileAvatar.style.display = 'flex';
+    profileAvatar.style.alignItems = 'center';
+    profileAvatar.style.justifyContent = 'center';
+  }
+  document.getElementById('profileName').textContent = _user ? _user.name : 'Unknown';
+  document.getElementById('profileRole').textContent = _user ? _user.role.toUpperCase() : '';
+
+  // Logout logic
+  async function performLogout() {
+    if (!confirm('Yakin ingin logout?')) return;
+    try {
+      await fetch(`${API_BASE}/logout`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${_token}`, 'Accept': 'application/json' }
+      });
+    } catch(e) {}
+    localStorage.clear();
+    window.location.href = '../login.html';
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', performLogout);
+  document.getElementById('profileLogoutBtn').addEventListener('click', performLogout);
+
+  async function apiFetch(url, opts = {}) {
+    return fetch(`${API_BASE}${url}`, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${_token}`, ...(opts.headers || {}) }
+    });
+  }
+
+  /* ===== UPDATE JAM REAL-TIME ===== */
+  function updateClock(){
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}`;
+    const days   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('dateText').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  /* ===== CEK STATUS ABSEN HARI INI ===== */
+  let attendanceStatus = { has_checked_in: false, has_checked_out: false };
+
+  async function loadTodayStatus() {
+    try {
+      const res  = await apiFetch('/attendance/today');
+      const data = await res.json();
+      attendanceStatus = data;
+      updateMainActionUI();
+    } catch(e) { console.error('Gagal load status absen:', e); }
+  }
+
+  function updateMainActionUI() {
+    const mainAction = document.querySelector('.main-action');
+    const mainH2     = mainAction ? mainAction.querySelector('h2') : null;
+    const mainShift  = mainAction ? mainAction.querySelector('.shift-info') : null;
+    const keluarCard = document.querySelector('.secondary-card.locked');
+
+    if (attendanceStatus.has_checked_in && !attendanceStatus.has_checked_out) {
+      if (mainH2) mainH2.textContent = 'Sudah Masuk ✓';
+      if (mainShift) mainShift.textContent = 'Anda sudah tercatat hadir hari ini';
+      if (mainAction) mainAction.style.background = '#2f7d4f';
+      // Aktifkan tombol keluar
+      if (keluarCard) {
+        keluarCard.classList.remove('locked');
+        keluarCard.classList.add('active');
+        const p = keluarCard.querySelector('p');
+        if (p) p.textContent = 'Tap untuk absen keluar';
+      }
+    } else if (attendanceStatus.has_checked_out) {
+      if (mainH2) mainH2.textContent = 'Selesai Hari Ini ✓';
+      if (mainShift) mainShift.textContent = 'Absen masuk & keluar sudah tercatat';
+      if (mainAction) mainAction.style.background = '#555';
+    }
+  }
+
+  /* ===== TOMBOL MASUK ===== */
+  document.querySelector('.main-action').addEventListener('click', async () => {
+    if (attendanceStatus.has_checked_in) { alert('Anda sudah absen masuk hari ini.'); return; }
+    try {
+      const res  = await apiFetch('/attendance/check-in', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`✅ Absen masuk berhasil! Status: ${data.status === 'ontime' ? 'TEPAT WAKTU' : 'TERLAMBAT'}`);
+        attendanceStatus.has_checked_in = true;
+        updateMainActionUI();
+        loadHistory();
+      } else {
+        alert(data.message || 'Gagal absen masuk.');
+      }
+    } catch(e) { alert('Error: ' + e.message); }
+  });
+
+  /* ===== TOMBOL KELUAR ===== */
+  document.querySelector('.secondary-card.locked').addEventListener('click', async () => {
+    if (!attendanceStatus.has_checked_in) { alert('Anda belum absen masuk.'); return; }
+    if (attendanceStatus.has_checked_out) { alert('Anda sudah absen keluar hari ini.'); return; }
+    try {
+      const res  = await apiFetch('/attendance/check-out', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        alert('✅ Absen keluar berhasil dicatat!');
+        attendanceStatus.has_checked_out = true;
+        updateMainActionUI();
+        loadHistory();
+      } else {
+        alert(data.message || 'Gagal absen keluar.');
+      }
+    } catch(e) { alert('Error: ' + e.message); }
+  });
+
+  /* ===== LOAD RIWAYAT ===== */
+  async function loadHistory() {
+    try {
+      const res  = await apiFetch('/attendance/history');
+      const history = await res.json();
+      const list  = document.querySelector('.history-list');
+      const fullList = document.getElementById('fullHistoryList');
+      
+      const renderHistoryItem = (h) => `
+        <div class="history-item">
+          <div class="history-date-box">${h.day}</div>
+          <div class="history-info">
+            <div class="history-full-date">${h.date}</div>
+            <div class="history-time-range">${h.time_range}</div>
+          </div>
+          <div class="history-right">
+            <div class="history-duration">${h.duration}</div>
+            <span class="history-badge ${h.status}">${h.status === 'ontime' ? 'TEPAT WAKTU' : 'TERLAMBAT'}</span>
+          </div>
+        </div>
+      `;
+
+      if (!history.length) {
+        if(list) list.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Belum ada riwayat absensi.</p>';
+        if(fullList) fullList.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Belum ada riwayat absensi.</p>';
+        return;
+      }
+      
+      if(list) list.innerHTML = history.slice(0, 3).map(renderHistoryItem).join('');
+      if(fullList) fullList.innerHTML = history.map(renderHistoryItem).join('');
+    } catch(e) { console.error('Gagal load riwayat:', e); }
+  }
+
+  /* ===== RATING BINTANG ===== */
+  const stars = document.querySelectorAll('#starsWrap svg');
+  let selectedRating = 0;
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      selectedRating = parseInt(star.dataset.value);
+      stars.forEach(s => s.classList.toggle('selected', parseInt(s.dataset.value) <= selectedRating));
+    });
+  });
+
+  document.querySelector('.kirim-btn').addEventListener('click', async () => {
+    if (!selectedRating) { alert('Pilih bintang terlebih dahulu.'); return; }
+    try {
+      const res  = await apiFetch('/attendance/rating', { method: 'POST', body: JSON.stringify({ rating: selectedRating }) });
+      const data = await res.json();
+      if (res.ok) {
+        alert('⭐ Rating berhasil dikirim! Terima kasih.');
+      } else {
+        alert(data.message || 'Gagal kirim rating.');
+      }
+    } catch(e) { alert('Error: ' + e.message); }
+  });
+
+  /* ===== BOTTOM NAV ===== */
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      // 1. Update active nav button
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+
+      // 2. Hide all views and show target view
+      const targetId = item.dataset.target;
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+      
+      // Toggle header visibility based on view
+      const header = document.querySelector('.header');
+      if(targetId === 'profileView') {
+        header.style.display = 'none'; // Hide header in profile tab for cleaner look
+      } else {
+        header.style.display = 'flex';
+      }
+    });
+  });
+
+  // Wiring up "Lihat semua" link in home view
+  const seeAllLink = document.querySelector('.section-header .link');
+  if(seeAllLink) {
+    seeAllLink.addEventListener('click', () => {
+      const historyNavBtn = document.querySelector('.nav-item[data-target="historyView"]');
+      if(historyNavBtn) historyNavBtn.click();
+    });
+  }
+
+  // Load data
+  loadTodayStatus();
+  loadHistory();
+</script>
+
+</body>
+</html>

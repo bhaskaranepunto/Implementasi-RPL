@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Cafe - Pantau Gudang</title>
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  .app { height: 100vh; overflow: hidden; }
+  .main { overflow-y: auto; padding: 32px 40px; }
+  
+  .status-pill{
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    min-width: 85px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Table */
+  .table-panel {
+    background: var(--card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .table-panel h3 { font-size: 18px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--border); color: var(--muted); font-size:14px; }
+  td { padding: 14px 8px; border-bottom: 1px solid var(--border-light); font-size:15px; }
+
+.feedback-card { background: var(--icon-bg); border-radius: 14px; padding: 18px; margin-top: 20px; }
+.feedback-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.feedback-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+.feedback-bottom { display: flex; align-items: center; justify-content: space-between; }
+.stars { display: flex; gap: 3px; color: #c9bba9; }
+.stars svg { width: 17px; height: 17px; }
+.send-btn { background: none; border: none; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: var(--ink); cursor: pointer; }
+
+</style>
+</head>
+<body>
+
+  <header class="topnav">
+    <div class="topnav-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 0 1 0 6h-1"/><path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+      Smart Cafe
+    </div>
+    <div class="topnav-right" style="gap: 12px; display: flex;">
+      <div class="avatar-round" id="avatarBtn" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;"></div>
+      <button id="logoutBtn" style="background:none; border:none; cursor:pointer; color:var(--red-ink); display:flex; align-items:center; justify-content:center; padding:8px; border-radius:50%; background:#fbdada;" aria-label="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="role-box">
+        <div class="role-label">Owner Role</div>
+        <div class="role-name">Alex Thompson</div>
+        <span class="role-tag">CAFE CENTRAL</span>
+      </div>
+
+      <nav class="menu">
+        <a class="menu-item" href="dashboardOwner.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="menu-item" href="menuManage.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="9" width="20" height="12" rx="2" />
+            <path d="M6 9V7a6 6 0 0 1 12 0v2" />
+          </svg>
+          Menu
+        </a>
+        <a class="menu-item" href="employeeManagement.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+          </svg>
+          Staff
+        </a>
+        <a class="menu-item active" href="inventoryMonitor.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Gudang
+        </a>
+        <a class="menu-item" href="report.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          Laporan
+        </a>
+
+      </nav>
+
+      <div class="feedback-card">
+        <h4>System Feedback</h4>
+        <p>How easy was it to use the system today?</p>
+        <div class="feedback-bottom">
+          <div class="stars">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+          </div>
+          <button class="send-btn">SEND</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+      <div class="page-header" style="margin-bottom: 24px;">
+        <div>
+          <h1>Pantau Gudang</h1>
+          <div class="sub">Pantau sisa stok bahan baku secara real-time.</div>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <h3 id="tableTitle">Inventaris Gudang Saat Ini</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Item</th>
+              <th>Kategori</th>
+              <th>Sisa Stok</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="stockList">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+<script>
+  const API_BASE = 'http://localhost:8000/api';
+  function getToken() { return localStorage.getItem('smartcafe_token'); }
+  function getUser()  { return JSON.parse(localStorage.getItem('smartcafe_user') || 'null'); }
+
+  const _token = getToken();
+  const _user = getUser();
+  if (!_token || !_user) { window.location.href = '../login.html'; }
+
+  // Avatar & Logout
+  const avatarBtn = document.getElementById('avatarBtn');
+  if (_user && avatarBtn) {
+    avatarBtn.textContent = _user.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  }
+  
+  const logoutModal = document.getElementById('logoutModal');
+  if (logoutModal) {
+    const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+    const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+    document.getElementById('logoutBtn').addEventListener('click', () => logoutModal.classList.add('show'));
+    cancelLogoutBtn.addEventListener('click', () => logoutModal.classList.remove('show'));
+    logoutModal.addEventListener('click', (e) => { if(e.target === logoutModal) logoutModal.classList.remove('show'); });
+    confirmLogoutBtn.addEventListener('click', async () => {
+      logoutModal.classList.remove('show');
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${typeof getToken === 'function' ? getToken() : (typeof _token !== 'undefined' ? _token : '')}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  } else {
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (!confirm('Yakin ingin logout?')) return;
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${_token}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  }
+
+  async function apiFetch(url, opts = {}) {
+    return fetch(`${API_BASE}${url}`, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${_token}`, ...(opts.headers || {}) }
+    });
+  }
+
+  let allStocks = [];
+
+  async function loadStocks() {
+    try {
+      const res = await apiFetch('/inventories');
+      allStocks = await res.json();
+      renderStocks();
+    } catch(e) { console.error('Gagal load stok:', e); }
+  }
+
+  function renderStocks() {
+    const list = document.getElementById('stockList');
+    if (allStocks.length === 0) {
+        list.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">Belum ada barang di gudang.</td></tr>`;
+        return;
+    }
+    list.innerHTML = allStocks.map(s => {
+      let status = '';
+      if (s.qty > 10) status = '<span class="status-pill" style="background:#d1fae5; color:#065f46;">Aman</span>';
+      else if (s.qty > 5) status = '<span class="status-pill" style="background:#fce8c4; color:#9c6c19;">Menipis</span>';
+      else status = '<span class="status-pill" style="background:#fee2e2; color:#991b1b;">Kritis</span>';
+
+      return `
+      <tr>
+        <td><strong>${s.name}</strong>${s.unit ? ` (${s.unit})` : ''}</td>
+        <td>${s.category}</td>
+        <td>${s.qty}</td>
+        <td>${status}</td>
+      </tr>
+      `;
+    }).join('');
+  }
+
+  loadStocks();
+
+</script>
+
+  <!-- ===== LOGOUT MODAL ===== -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="logout-modal">
+      <h3>Konfirmasi Logout</h3>
+      <p>Apakah Anda yakin ingin keluar dari sistem?</p>
+      <div class="logout-actions">
+        <button class="logout-btn btn-cancel" id="cancelLogoutBtn">Batal</button>
+        <button class="logout-btn btn-danger" id="confirmLogoutBtn">Ya, Logout</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+
+
+

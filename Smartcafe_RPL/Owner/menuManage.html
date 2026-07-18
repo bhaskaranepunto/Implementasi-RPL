@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Cafe - Menu Management</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ===== SEARCH & FILTER BAR ===== */
+  .toolbar{
+    background: var(--card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .search-input{
+    flex: 1;
+    min-width: 240px;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .search-input svg{ width:17px; height:17px; flex-shrink:0; }
+  .search-input input{
+    border:none;
+    outline:none;
+    background:transparent;
+    flex:1;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .search-input input::placeholder{ color: #a89e93; }
+
+  .chip-group{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .chip{
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .chip.active{
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* ===== MENU GRID ===== */
+  .menu-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .menu-card{
+    background: var(--card);
+    border: 1px solid var(--border-light);
+    border-radius: 18px;
+    overflow:hidden;
+    cursor: pointer;
+    transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .menu-card:hover{
+    box-shadow: 0 12px 28px -14px rgba(28,26,23,0.25);
+    transform: translateY(-2px);
+  }
+
+  .menu-image{
+    position:relative;
+    height: 220px;
+    background-size: cover;
+    background-position: center;
+    display:flex;
+    align-items:flex-end;
+    padding: 14px;
+  }
+  .menu-image.flatwhite{
+    background: radial-gradient(circle at 30% 20%, #6b4a2e, #2f2013 70%);
+  }
+  .menu-image.croissant{
+    background: radial-gradient(circle at 40% 30%, #b98a4f, #2c231b 75%);
+  }
+  .menu-image.pumpkin{
+    background: radial-gradient(circle at 50% 20%, #d9852f, #7a3d13 75%);
+  }
+  .menu-image img{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:0;
+  }
+
+  .stock-badge{
+    display:inline-flex;
+    align-items:center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .stock-badge.in-stock{
+    background: rgba(28,26,23,0.85);
+    color: #fff;
+  }
+  .stock-badge.low-stock{
+    background: #fbdada;
+    color: #b91c1c;
+  }
+
+  .menu-body{
+    padding: 20px 22px 22px;
+  }
+  .menu-title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 10px;
+  }
+  .menu-title-row h3{
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .menu-price{
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .menu-desc{
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 16px;
+    min-height: 44px;
+  }
+  .tag-row{
+    display:flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag{
+    background: var(--icon-bg);
+    color: var(--ink);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* Create new item card */
+  .create-card{
+    border: 2px dashed #d8cdbf;
+    border-radius: 18px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 60px 30px;
+    cursor:pointer;
+    min-height: 380px;
+    transition: background .15s ease;
+  }
+  .create-card:hover{ background: #fbf8f4; }
+  .create-icon{
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom: 18px;
+  }
+  .create-icon svg{ width:22px; height:22px; }
+  .create-card h3{
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .create-card p{
+    font-size: 14.5px;
+    color: var(--muted);
+    max-width: 240px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1100px){
+    .menu-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px){
+    .menu-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* =========================================================
+     ===== DIALOG BOX: DETAIL PRODUK =====
+  ========================================================= */
+  .overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(28,26,23,0.5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+    z-index: 999;
+  }
+  .overlay.hidden{ display:none; }
+
+  .detail-modal{
+    background: var(--card);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.35);
+    position: relative;
+  }
+
+  .detail-image-wrap{
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow:hidden;
+  }
+  .detail-image-wrap svg.deco{
+    position:absolute;
+    width: 45%;
+    height: 45%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    opacity: 0.22;
+    stroke: #fff;
+  }
+
+  .detail-close-btn{
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    border: none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    color: var(--ink);
+    backdrop-filter: blur(4px);
+  }
+  .detail-close-btn:hover{ background: #fff; }
+  .detail-close-btn svg{ width:18px; height:18px; }
+
+  .detail-body{
+    padding: 24px 28px 30px;
+  }
+
+  .detail-stock-badge{
+    display:inline-flex;
+    align-items:center;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: #4d5d4a;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    margin-bottom: 18px;
+  }
+  .detail-stock-badge.low{ background: #b91c1c; }
+
+  .detail-title-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .detail-title-row h2{
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .detail-price{
+    font-size: 28px;
+    font-weight: 700;
+    white-space:nowrap;
+  }
+
+  .detail-description{
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 26px;
+  }
+
+  .detail-category-row{
+    display:flex;
+    align-items:center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .detail-category-row .label{
+    font-size: 17px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .detail-category-tag{
+    background: var(--icon-bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    padding: 8px 16px;
+    border-radius: 999px;
+  }
+
+  /* ===== TOMBOL EDIT & DELETE ===== */
+  .detail-action-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+  .detail-action-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 9px;
+    padding: 15px 12px;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor:pointer;
+    border: none;
+  }
+  .detail-action-btn svg{ width:18px; height:18px; }
+  .detail-action-btn.edit{
+    background: var(--ink);
+    color: #fff;
+  }
+  .detail-action-btn.edit:hover{ opacity:.9; }
+  .detail-action-btn.delete{
+    background: #fff;
+    border: 1.5px solid #fbdada;
+    color: #b91c1c;
+  }
+  .detail-action-btn.delete:hover{ background: #fbdada; }
+
+  @media (max-width: 480px){
+    .detail-title-row h2{ font-size: 25px; }
+    .detail-price{ font-size: 22px; }
+  }
+
+.btn-save svg, .btn-cancel svg, .btn-delete svg, .btn-outline svg { width:18px !important; height:18px !important; }
+
+.feedback-card { background: var(--icon-bg); border-radius: 14px; padding: 18px; margin-top: 20px; }
+.feedback-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.feedback-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+.feedback-bottom { display: flex; align-items: center; justify-content: space-between; }
+.stars { display: flex; gap: 3px; color: #c9bba9; }
+.stars svg { width: 17px; height: 17px; }
+.send-btn { background: none; border: none; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: var(--ink); cursor: pointer; }
+
+</style>
+</head>
+<body>
+
+  <header class="topnav">
+    <div class="topnav-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 0 1 0 6h-1"/><path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+      Smart Cafe
+    </div>
+    <div class="topnav-right" style="gap: 12px; display: flex;">
+      <div class="avatar-round" id="avatarBtn"
+        style="display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;"></div>
+      <button id="logoutBtn"
+        style="background:none; border:none; cursor:pointer; color:var(--red-ink); display:flex; align-items:center; justify-content:center; padding:8px; border-radius:50%; background:#fbdada;"
+        aria-label="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" style="width:20px; height:20px;">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="role-box">
+        <div class="role-label">Owner Role</div>
+        <div class="role-name">Alex Thompson</div>
+        <span class="role-tag">CAFE CENTRAL</span>
+      </div>
+
+      <nav class="menu">
+        <a class="menu-item" href="dashboardOwner.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="menu-item active" href="menuManage.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="9" width="20" height="12" rx="2" />
+            <path d="M6 9V7a6 6 0 0 1 12 0v2" />
+          </svg>
+          Menu
+        </a>
+        <a class="menu-item" href="employeeManagement.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+          </svg>
+          Staff
+        </a>
+        <a class="menu-item" href="inventoryMonitor.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Gudang
+        </a>
+        <a class="menu-item" href="report.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          Laporan
+        </a>
+
+      </nav>
+
+      <div class="feedback-card">
+        <h4>System Feedback</h4>
+        <p>How easy was it to use the system today?</p>
+        <div class="feedback-bottom">
+          <div class="stars">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+          </div>
+          <button class="send-btn">SEND</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <div class="page-header">
+        <div>
+          <h1>Menu Management</h1>
+          <div class="sub">Design your seasonal offerings and control item availability.</div>
+        </div>
+        <a href="addMenu.html">
+        <button class="btn btn-dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add New Menu
+        </button>
+        </a>
+      </div>
+
+      <!-- SEARCH + FILTER -->
+      <div class="toolbar">
+        <div class="search-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Search menu items...">
+        </div>
+        <div class="chip-group">
+          <div class="chip active">All Items</div>
+          <div class="chip">Beverages</div>
+          <div class="chip">Food</div>
+          <div class="chip">Seasonal</div>
+          <div class="chip">Merchandise</div>
+        </div>
+      </div>
+
+      <!-- MENU GRID -->
+      <div class="menu-grid">
+
+        <div class="menu-card"
+             data-name="Classic Flat White"
+             data-price="Rp38.000"
+             data-desc="Double shot of espresso with silky micro-foam. Smooth and balanced flavor profile."
+             data-instock="true"
+             data-tags="Beverages,Caffeine"
+             data-image-src="../image/menu_flatwhite.png">
+          <div class="menu-image" style="position:relative;background:#2c1a0e;">
+            <img src="../image/menu_flatwhite.png" alt="Classic Flat White" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <span class="stock-badge in-stock" style="position:relative;z-index:1;">In Stock</span>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row">
+              <h3>Classic Flat White</h3>
+              <span class="menu-price">Rp38.000</span>
+            </div>
+            <p class="menu-desc">Double shot of espresso with silky micro-foam. Smooth and balanced flavor profile.</p>
+            <div class="tag-row">
+              <span class="tag">Beverages</span>
+              <span class="tag">Caffeine</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-card"
+             data-name="Butter Croissant"
+             data-price="Rp22.000"
+             data-desc="Authentic French-style croissant, handmade daily with premium European butter."
+             data-instock="false"
+             data-tags="Food,Bakery"
+             data-image-src="../image/menu_buttercroissant.png">
+          <div class="menu-image" style="position:relative;background:#5a3a1a;">
+            <img src="../image/menu_buttercroissant.png" alt="Butter Croissant" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <span class="stock-badge low-stock" style="position:relative;z-index:1;">Low Stock</span>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row">
+              <h3>Butter Croissant</h3>
+              <span class="menu-price">Rp22.000</span>
+            </div>
+            <p class="menu-desc">Authentic French-style croissant, handmade daily with premium European...</p>
+            <div class="tag-row">
+              <span class="tag">Food</span>
+              <span class="tag">Bakery</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-card"
+             data-name="Pumpkin Spice Latte"
+             data-price="Rp48.000"
+             data-desc="Limited edition autumnal favorite. Espresso, steamed milk, and real pumpkin."
+             data-instock="true"
+             data-tags="Seasonal,Beverages"
+             data-image-src="../image/menu_pumpkinlatte.png">
+          <div class="menu-image" style="position:relative;background:#7a3d13;">
+            <img src="../image/menu_pumpkinlatte.png" alt="Pumpkin Spice Latte" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <span class="stock-badge in-stock" style="position:relative;z-index:1;">In Stock</span>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row">
+              <h3>Pumpkin Spice Latte</h3>
+              <span class="menu-price">Rp48.000</span>
+            </div>
+            <p class="menu-desc">Limited edition autumnal favorite. Espresso, steamed milk, and real pumpkin.</p>
+            <div class="tag-row">
+              <span class="tag">Seasonal</span>
+              <span class="tag">Beverages</span>
+            </div>
+          </div>
+        </div>
+        <a href="addMenu.html">
+        <div class="create-card">
+          <div class="create-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          </div>
+          <h3>Create New Item</h3>
+          <p>Add a new delicious product to your digital menu board.</p>
+        </div></a>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       DIALOG BOX: DETAIL PRODUK
+  ========================================================= -->
+  <div class="overlay hidden" id="overlay">
+    <div class="detail-modal">
+
+      <div class="detail-image-wrap" id="detailImageWrap">
+        <svg class="deco" viewBox="0 0 24 24" fill="none" stroke-width="1.2">
+          <path d="M3 8h13a3 3 0 0 1 0 6h-1"/>
+          <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/>
+        </svg>
+        <button class="detail-close-btn" id="detailCloseBtn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="detail-body">
+        <span class="detail-stock-badge" id="detailStockBadge">IN STOCK</span>
+
+        <div class="detail-title-row">
+          <h2 id="detailName">Classic Flat White</h2>
+          <span class="detail-price" id="detailPrice">$4.50</span>
+        </div>
+
+        <p class="detail-description" id="detailDesc">
+          Double shot of espresso with silky micro-foam. Smooth and balanced flavor profile.
+        </p>
+
+        <div class="detail-category-row" id="detailCategoryRow">
+          <span class="label">Kategori:</span>
+          <!-- Tag kategori diisi otomatis lewat JS -->
+        </div>
+
+        <!-- ===== TOMBOL EDIT & DELETE ===== -->
+        <div class="detail-action-row">
+          <a href="editMenu.html">
+          <button class="detail-action-btn edit" id="detailEditBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            Edit
+          </button>
+          </a>
+          <button class="detail-action-btn delete" id="detailDeleteBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6h14Z"/></svg>
+            Delete
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const API_BASE = 'http://localhost:8000/api';
+  function getToken() { return localStorage.getItem('smartcafe_token'); }
+  function getUser()  { return JSON.parse(localStorage.getItem('smartcafe_user') || 'null'); }
+
+  if (!getToken() || !getUser()) { window.location.href = '../login.html'; }
+
+  // Avatar & logout
+  const _user = getUser();
+  const avatarBtn = document.getElementById('avatarBtn');
+  if (_user && avatarBtn) {
+    avatarBtn.textContent = _user.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  }
+  const logoutModal = document.getElementById('logoutModal');
+  if (logoutModal) {
+    const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+    const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+    document.getElementById('logoutBtn').addEventListener('click', () => logoutModal.classList.add('show'));
+    cancelLogoutBtn.addEventListener('click', () => logoutModal.classList.remove('show'));
+    logoutModal.addEventListener('click', (e) => { if(e.target === logoutModal) logoutModal.classList.remove('show'); });
+    confirmLogoutBtn.addEventListener('click', async () => {
+      logoutModal.classList.remove('show');
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${typeof getToken === 'function' ? getToken() : (typeof _token !== 'undefined' ? _token : '')}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  }
+
+  async function apiFetch(url, opts = {}) {
+    return fetch(`${API_BASE}${url}`, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${getToken()}`, ...(opts.headers || {}) }
+    });
+  }
+
+  /* ===== RENDER MENU GRID ===== */
+  let allMenus = [];
+  let activeMenuId = null;
+
+  const imageClasses = {
+    flatwhite: 'flatwhite',
+    pastry:    'pastry',
+    pumpkin:   'pumpkin',
+    croissant: 'croissant',
+  };
+
+  const stockBadgeHTML = {
+    in_stock:      '<span class="stock-badge in-stock">In Stock</span>',
+    low_stock:     '<span class="stock-badge low-stock">Low Stock</span>',
+    out_of_stock:  '<span class="stock-badge low-stock">Out of Stock</span>',
+  };
+
+  function renderGrid(menus) {
+    const grid = document.querySelector('.menu-grid');
+    grid.querySelectorAll('.menu-card').forEach(c => c.remove());
+    const createCard = grid.querySelector('a') || grid.querySelector('.create-card');
+
+    if (menus.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);';
+      empty.innerHTML = '<p style="font-size:17px;">Belum ada menu. Klik <strong>Add New Menu</strong> untuk menambah.</p>';
+      grid.insertBefore(empty, createCard);
+      return;
+    }
+
+    menus.forEach(menu => {
+      const imgClass = menu.image_class || 'flatwhite';
+      const tags     = menu.tags_array || (menu.tags ? menu.tags.split(',') : []);
+      const priceStr = menu.price_formatted || ('Rp' + Number(menu.price).toLocaleString('id-ID'));
+      const card     = document.createElement('div');
+      card.className = 'menu-card';
+      card.dataset.id        = menu.id;
+      card.dataset.name      = menu.name;
+      card.dataset.price     = menu.price;
+      card.dataset.priceStr  = priceStr;
+      card.dataset.desc      = menu.description || '';
+      card.dataset.stock     = menu.stock_status;
+      card.dataset.tags      = menu.tags || '';
+      card.dataset.imageClass = imgClass;
+      card.dataset.imageUrl  = menu.image_url || '';
+      card.dataset.category  = menu.category || '';
+
+      const imgHtml = menu.image_url
+        ? `<img src="${menu.image_url}" alt="${menu.name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">`
+        : '';
+      const badge = menu.stock_status === 'in_stock'
+        ? '<span class="stock-badge in-stock" style="position:relative;z-index:1;">In Stock</span>'
+        : menu.stock_status === 'low_stock'
+        ? '<span class="stock-badge low-stock" style="position:relative;z-index:1;">Low Stock</span>'
+        : '<span class="stock-badge low-stock" style="position:relative;z-index:1;background:#fde0e0;color:#b91c1c;">Out of Stock</span>';
+
+      card.innerHTML = `
+        <div class="menu-image ${menu.image_url ? '' : imgClass}" style="position:relative;${menu.image_url ? 'background:#2c1a0e;' : ''}">
+          ${imgHtml}
+          ${badge}
+        </div>
+        <div class="menu-body">
+          <div class="menu-title-row">
+            <h3>${menu.name}</h3>
+            <span class="menu-price">${priceStr}</span>
+          </div>
+          <p class="menu-desc">${(menu.description || '').substring(0, 80)}${(menu.description||'').length>80?'...':''}</p>
+          <div class="tag-row">${tags.map(t => `<span class="tag">${t.trim()}</span>`).join('')}</div>
+        </div>
+      `;
+      grid.insertBefore(card, createCard);
+    });
+    attachCardListeners();
+  }
+
+  function attachCardListeners() {
+    document.querySelectorAll('.menu-card').forEach(card => {
+      card.addEventListener('click', () => {
+        showProductDetail({
+          name:        card.dataset.name,
+          price:       card.dataset.priceStr || ('Rp' + Number(card.dataset.price).toLocaleString('id-ID')),
+          description: card.dataset.desc,
+          stock:       card.dataset.stock,
+          tags:        card.dataset.tags ? card.dataset.tags.split(',') : [],
+          imageClass:  card.dataset.imageClass,
+          imageUrl:    card.dataset.imageUrl,
+          category:    card.dataset.category,
+        }, card);
+        activeMenuId = card.dataset.id;
+      });
+    });
+  }
+
+  async function loadMenus(search = '', category = '') {
+    let url = '/menus?';
+    if (search)   url += `search=${encodeURIComponent(search)}&`;
+    if (category && category !== 'All Items') url += `category=${encodeURIComponent(category)}&`;
+    try {
+      const res  = await apiFetch(url);
+      allMenus   = await res.json();
+      renderGrid(allMenus);
+    } catch(e) { console.error('Gagal load menus:', e); }
+  }
+
+  /* ===== CHIP FILTER ===== */
+  let activeCategory = '';
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCategory = chip.textContent.trim();
+      loadMenus(document.querySelector('.search-input input').value, activeCategory);
+    });
+  });
+
+  /* ===== SEARCH ===== */
+  let searchTimer;
+  document.querySelector('.search-input input').addEventListener('input', (e) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadMenus(e.target.value, activeCategory);
+    }, 400);
+  });
+
+  /* ===== DIALOG DETAIL ===== */
+  const overlay          = document.getElementById('overlay');
+  const detailCloseBtn   = document.getElementById('detailCloseBtn');
+  const detailImageWrap  = document.getElementById('detailImageWrap');
+  const detailStockBadge = document.getElementById('detailStockBadge');
+  const detailName       = document.getElementById('detailName');
+  const detailPrice      = document.getElementById('detailPrice');
+  const detailDesc       = document.getElementById('detailDesc');
+  const detailCategoryRow = document.getElementById('detailCategoryRow');
+  const detailEditBtn    = document.getElementById('detailEditBtn');
+  const detailDeleteBtn  = document.getElementById('detailDeleteBtn');
+
+  let activeCard = null;
+
+  function openDetailModal(){ overlay.classList.remove('hidden'); }
+  function closeDetailModal(){ overlay.classList.add('hidden'); }
+
+  function showProductDetail(product, cardEl){
+    activeCard = cardEl || null;
+    detailName.textContent  = product.name;
+    detailPrice.textContent = product.price;
+    detailDesc.textContent  = product.description || 'â€”';
+    const inStock = product.stock === 'in_stock';
+    const isLow   = product.stock === 'low_stock';
+    detailStockBadge.textContent = inStock ? 'IN STOCK' : isLow ? 'LOW STOCK' : 'OUT OF STOCK';
+    detailStockBadge.className   = 'detail-stock-badge' + (inStock ? '' : ' low');
+
+    // Gambar di modal: pakai image_url jika ada, fallback ke gradient
+    const imgHtml = product.imageUrl
+      ? `<img src="${product.imageUrl}" alt="${product.name}" style="width:100%;height:100%;object-fit:cover;display:block;">`
+      : '';
+    detailImageWrap.className = 'detail-image-wrap menu-image ' + (product.imageUrl ? '' : (product.imageClass || ''));
+    if (product.imageUrl) detailImageWrap.style.background = '#2c1a0e';
+    detailImageWrap.innerHTML = `
+      ${imgHtml}
+      <button class="detail-close-btn" id="detailCloseBtn" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+    document.getElementById('detailCloseBtn').addEventListener('click', closeDetailModal);
+    detailCategoryRow.innerHTML = `<span class="label">Kategori: <strong>${product.category || ''}</strong></span>`;
+    if ((product.tags || []).length) {
+      (product.tags).forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'detail-category-tag';
+        span.textContent = tag.trim();
+        detailCategoryRow.appendChild(span);
+      });
+    }
+    openDetailModal();
+  }
+
+  // Edit button â†’ arahkan ke edit menu dengan ID
+  detailEditBtn.addEventListener('click', () => {
+    if (activeMenuId) {
+      localStorage.setItem('edit_menu_id', activeMenuId);
+      window.location.href = 'editMenu.html';
+    }
+  });
+
+  // Delete button â†’ hapus ke API
+  detailDeleteBtn.addEventListener('click', async () => {
+    const name = detailName.textContent;
+    if (!confirm(`Yakin ingin menghapus "${name}" dari menu?\nTindakan ini tidak dapat dibatalkan.`)) return;
+    try {
+      const res = await apiFetch(`/menus/${activeMenuId}`, { method: 'DELETE' });
+      if (res.ok) {
+        if (activeCard) activeCard.remove();
+        closeDetailModal();
+        alert(`"${name}" berhasil dihapus dari menu.`);
+        loadMenus();
+      } else {
+        alert('Gagal menghapus menu.');
+      }
+    } catch(e) { alert('Error: ' + e.message); }
+  });
+
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeDetailModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.classList.contains('hidden')) closeDetailModal(); });
+
+  /* ===== NAV AKTIF ===== */
+  document.querySelectorAll('.menu-item, .nav-link, .chip').forEach(item => {
+    item.addEventListener('click', () => {
+      let group = '.menu-item';
+      if (item.classList.contains('nav-link')) group = '.nav-link';
+      if (item.classList.contains('chip')) group = '.chip';
+      document.querySelectorAll(group).forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  loadMenus();
+</script>
+
+  <!-- ===== LOGOUT MODAL ===== -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="logout-modal">
+      <h3>Konfirmasi Logout</h3>
+      <p>Apakah Anda yakin ingin keluar dari sistem?</p>
+      <div class="logout-actions">
+        <button class="logout-btn btn-cancel" id="cancelLogoutBtn">Batal</button>
+        <button class="logout-btn btn-danger" id="confirmLogoutBtn">Ya, Logout</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Cafe - Financial Dashboard</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    :root {
+      --bg: #f7f1ec;
+      --sidebar-bg: #f3ece4;
+      --card: #ffffff;
+      --ink: #1c1a17;
+      --muted: #8a8078;
+      --border: #e7dfd6;
+      --border-light: #efe8e0;
+      --icon-bg: #eee5da;
+      --pill-bg: #dcefe1;
+      --pill-ink: #2f7d4f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* ===== TOP NAV ===== */
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .topnav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 22px;
+    }
+
+    .topnav-left .icon-word {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .topnav-left .brand {
+      font-weight: 700;
+    }
+
+    .topnav-center {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 15.5px;
+      font-weight: 600;
+      padding-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .nav-link.active {
+      color: var(--ink);
+      border-bottom: 2.5px solid var(--ink);
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar-round {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #cbb9a4;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 85px);
+    }
+
+    .role-box {
+      margin-bottom: 28px;
+    }
+
+    .role-label {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .role-name {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .role-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      background: var(--icon-bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    nav.menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .menu-item svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .menu-item:hover {
+      background: #ece2d6;
+    }
+
+    .menu-item.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .feedback-card {
+      background: var(--icon-bg);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .feedback-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feedback-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .feedback-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stars {
+      display: flex;
+      gap: 3px;
+      color: #c9bba9;
+    }
+
+    .stars svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .send-btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      padding: 32px 40px 60px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .page-header .sub {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      opacity: .9;
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--icon-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--icon-bg);
+      color: var(--muted);
+    }
+
+    .badge.green {
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+    }
+
+    .stat-label {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    /* ===== CHART + RECENT ROW ===== */
+    .mid-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .panel-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-header .sub {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.actual {
+      background: var(--ink);
+    }
+
+    .legend-dot.goal {
+      background: #e0d3c2;
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      height: 260px;
+      margin-top: 30px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 56px;
+      height: 100%;
+      border-radius: 10px 10px 0 0;
+      background: #ebe3d8;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: var(--ink);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .bar-day {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Recent panel */
+    .view-all {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .recent-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--icon-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recent-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .recent-info {
+      flex: 1;
+    }
+
+    .recent-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .recent-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .recent-amount {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .recent-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* ===== STAFF TABLE ===== */
+    .staff-panel {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .staff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .staff-header h2 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 0 0 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border-light);
+    }
+
+    tbody td {
+      padding: 18px 0;
+      font-size: 15px;
+    }
+
+    .emp-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .emp-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #cbb9a4;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+    }
+
+    .status-dot .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.on-shift .dot {
+      background: var(--ink);
+    }
+
+    .status-dot.on-break .dot {
+      background: #c9bba9;
+    }
+
+    .perf-value {
+      font-weight: 700;
+    }
+
+    @media (max-width: 1200px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+
+      .mid-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ================= TOP NAV ================= -->
+  <header class="topnav">
+    <div class="topnav-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+        <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+        <path d="M6 2v2M10 2v2M14 2v2" />
+      </svg>
+      Smart Cafe
+    </div>
+    <div class="topnav-right" style="gap: 12px; display: flex;">
+      <div class="avatar-round" id="avatarBtn"
+        style="display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;"></div>
+      <button id="logoutBtn"
+        style="background:none; border:none; cursor:pointer; color:var(--red-ink); display:flex; align-items:center; justify-content:center; padding:8px; border-radius:50%; background:#fbdada;"
+        aria-label="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" style="width:20px; height:20px;">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="role-box">
+        <div class="role-label">Owner Role</div>
+        <div class="role-name">Alex Thompson</div>
+        <span class="role-tag">CAFE CENTRAL</span>
+      </div>
+
+      <nav class="menu">
+        <a class="menu-item active" href="dashboardOwner.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="menu-item" href="menuManage.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="9" width="20" height="12" rx="2" />
+            <path d="M6 9V7a6 6 0 0 1 12 0v2" />
+          </svg>
+          Menu
+        </a>
+        <a class="menu-item" href="employeeManagement.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+          </svg>
+          Staff
+        </a>
+        <a class="menu-item" href="inventoryMonitor.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Gudang
+        </a>
+        <a class="menu-item" href="report.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          Laporan
+        </a>
+
+      </nav>
+
+      <div class="feedback-card">
+        <h4>System Feedback</h4>
+        <p>How easy was it to use the system today?</p>
+        <div class="feedback-bottom">
+          <div class="stars">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.6 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6L12 2z" />
+            </svg>
+          </div>
+          <button class="send-btn">SEND</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+
+      <div class="page-header">
+        <div>
+          <h1>Financial Dashboard</h1>
+          <div class="sub">Live updates from Cafe Central</div>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="stats-row">
+        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='report.html'" title="View Report">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+            </div>
+            <span class="badge green">&uarr; +12%</span>
+          </div>
+          <div class="stat-label">Daily Revenue</div>
+          <div class="stat-value">Rp 4.280.500</div>
+        </div>
+
+        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='report.html'" title="View Report">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </div>
+            <span class="badge">Today</span>
+          </div>
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value">342</div>
+        </div>
+
+        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='attendance.html'" title="View Attendance">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <span class="badge green">High</span>
+          </div>
+          <div class="stat-label">Staff Attendance Rate</div>
+          <div class="stat-value">98.4%</div>
+        </div>
+      </div>
+
+      <!-- CHART + RECENT -->
+      <div class="mid-row">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Sales Performance</h2>
+              <div class="sub">Weekly revenue trends</div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-dot actual"></span>Actual</div>
+              <div class="legend-item"><span class="legend-dot goal"></span>Goal</div>
+            </div>
+          </div>
+
+          <div class="chart">
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:62%;"></div>
+              </div>
+              <div class="bar-day">Mon</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:48%;"></div>
+              </div>
+              <div class="bar-day">Tue</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:82%;"></div>
+              </div>
+              <div class="bar-day">Wed</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:44%;"></div>
+              </div>
+              <div class="bar-day">Thu</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:96%;"></div>
+              </div>
+              <div class="bar-day">Fri</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:74%;"></div>
+              </div>
+              <div class="bar-day">Sat</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" style="height:90%;"></div>
+              </div>
+              <div class="bar-day">Sun</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent</h2>
+            <a href="report.html" class="view-all" style="text-decoration:none;">View All</a>
+          </div>
+
+          <div class="recent-list">
+            <div class="recent-item">
+              <div class="recent-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+                  <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+                </svg>
+              </div>
+              <div class="recent-info">
+                <div class="recent-row-top">
+                  <div>
+                    <div class="recent-title">#14022 - Latte &amp; Muffin</div>
+                    <div class="recent-meta">10:45 AM &bull; Card</div>
+                  </div>
+                  <div class="recent-amount">Rp 45.000</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="recent-item">
+              <div class="recent-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="9" cy="21" r="1" />
+                  <circle cx="20" cy="21" r="1" />
+                  <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+                </svg>
+              </div>
+              <div class="recent-info">
+                <div class="recent-row-top">
+                  <div>
+                    <div class="recent-title">#14021 - Bulk Beans (2kg)</div>
+                    <div class="recent-meta">10:30 AM &bull; Cash</div>
+                  </div>
+                  <div class="recent-amount">Rp 120.000</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="recent-item">
+              <div class="recent-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+                  <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8Z" />
+                  <path d="M6 2v3M10 2v3M14 2v3" />
+                </svg>
+              </div>
+              <div class="recent-info">
+                <div class="recent-row-top">
+                  <div>
+                    <div class="recent-title">#14020 - Avocado Toast</div>
+                    <div class="recent-meta">10:15 AM &bull; Card</div>
+                  </div>
+                  <div class="recent-amount">Rp 48.000</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="recent-item">
+              <div class="recent-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M10 2v6M14 2v6M6 8h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8Z" />
+                </svg>
+              </div>
+              <div class="recent-info">
+                <div class="recent-row-top">
+                  <div>
+                    <div class="recent-title">#14019 - Espresso Shot</div>
+                    <div class="recent-meta">09:55 AM &bull; Card</div>
+                  </div>
+                  <div class="recent-amount">Rp 15.000</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF TABLE -->
+      <div class="staff-panel">
+        <div class="staff-header">
+          <h2><a href="employeeManagement.html" style="color: inherit; text-decoration: none;" title="Manage Staff">Current Staff on Shift</a></h2>
+          <span class="badge green">6 Active</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Position</th>
+              <th>Clock In</th>
+              <th>Status</th>
+              <th style="text-align:right;">Performance</th>
+            </tr>
+          </thead>
+          <tbody id="staffTableBody">
+            <tr>
+              <td>
+                <div class="emp-cell">
+                  <div class="emp-avatar"></div>
+                  Elena Rodriguez
+                </div>
+              </td>
+              <td>Head Barista</td>
+              <td>07:00 AM</td>
+              <td><span class="status-dot on-shift"><span class="dot"></span>On Shift</span></td>
+              <td style="text-align:right;"><span class="perf-value">9.4/10</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-cell">
+                  <div class="emp-avatar"></div>
+                  Marcus Chen
+                </div>
+              </td>
+              <td>Barista</td>
+              <td>08:30 AM</td>
+              <td><span class="status-dot on-break"><span class="dot"></span>On Break</span></td>
+              <td style="text-align:right;"><span class="perf-value">8.8/10</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-cell">
+                  <div class="emp-avatar"></div>
+                  Jordan Smith
+                </div>
+              </td>
+              <td>Server</td>
+              <td>09:00 AM</td>
+              <td><span class="status-dot on-shift"><span class="dot"></span>On Shift</span></td>
+              <td style="text-align:right;"><span class="perf-value">8.2/10</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    /* ===== API SETUP ===== */
+    const API_BASE = 'http://localhost:8000/api';
+    function getToken() { return localStorage.getItem('smartcafe_token'); }
+    function getUser() { return JSON.parse(localStorage.getItem('smartcafe_user') || 'null'); }
+
+    // Cek auth
+    if (!getToken() || !getUser()) { window.location.href = '../login.html'; }
+
+    // Tampilkan inisial user
+    const _user = getUser();
+    const avatarBtn = document.getElementById('avatarBtn');
+    if (_user && avatarBtn) {
+      const initials = _user.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+      avatarBtn.textContent = initials;
+    }
+    
+  const logoutModal = document.getElementById('logoutModal');
+  if (logoutModal) {
+    const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+    const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+    document.getElementById('logoutBtn').addEventListener('click', () => logoutModal.classList.add('show'));
+    cancelLogoutBtn.addEventListener('click', () => logoutModal.classList.remove('show'));
+    logoutModal.addEventListener('click', (e) => { if(e.target === logoutModal) logoutModal.classList.remove('show'); });
+    confirmLogoutBtn.addEventListener('click', async () => {
+      logoutModal.classList.remove('show');
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${typeof getToken === 'function' ? getToken() : (typeof _token !== 'undefined' ? _token : '')}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  } else {
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (!confirm('Yakin ingin logout?')) return;
+      try { await fetch(`${API_BASE}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${_token}`, 'Accept': 'application/json' } }); } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+  }
+
+    async function apiFetch(url) {
+      return fetch(`${API_BASE}${url}`, {
+        headers: { 'Authorization': `Bearer ${getToken()}`, 'Accept': 'application/json' }
+      });
+    }
+
+    function formatRp(n) {
+      return 'Rp' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0 });
+    }
+
+    /* ===== LOAD DASHBOARD STATS ===== */
+    async function loadStats() {
+      try {
+        const res = await apiFetch('/dashboard/stats');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || data.today_revenue === undefined) return;
+
+        // Update stat cards
+        document.querySelector('.stat-value').textContent = formatRp(data.today_revenue);
+        const statValues = document.querySelectorAll('.stat-value');
+        if (statValues[0]) statValues[0].textContent = formatRp(data.today_revenue);
+        if (statValues[1]) statValues[1].textContent = data.today_orders;
+        if (statValues[2]) statValues[2].textContent = data.attendance_rate + '%';
+
+        // Update chart bars
+        const maxRevenue = Math.max(...data.weekly_chart.map(d => d.revenue), 1);
+        const barFills = document.querySelectorAll('.bar-fill');
+        data.weekly_chart.forEach((day, i) => {
+          if (barFills[i]) {
+            const pct = Math.round((day.revenue / maxRevenue) * 100);
+            barFills[i].style.height = (pct || 3) + '%';
+            barFills[i].title = day.day + ': ' + formatRp(day.revenue);
+          }
+        });
+
+        // Update recent transactions
+        const recentList = document.querySelector('.recent-list');
+        if (recentList && data.recent_transactions.length) {
+          recentList.innerHTML = data.recent_transactions.map(t => `
+          <div class="recent-item">
+            <div class="recent-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 0 1 0 6h-1"/><path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8"/></svg>
+            </div>
+            <div class="recent-info">
+              <div class="recent-row-top">
+                <div>
+                  <div class="recent-title">${t.label}</div>
+                  <div class="recent-meta">${t.time} &bull; ${t.payment_method}</div>
+                </div>
+                <div class="recent-amount">${formatRp(t.total)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        }
+
+        // Update staff table badge & Render staff list
+        const tbody = document.getElementById('staffTableBody');
+        if (tbody) {
+            let allStaff = [];
+            let attendanceRecords = [];
+            try {
+              const todayStr = new Date().toISOString().split('T')[0];
+              const [empRes, attRes] = await Promise.all([
+                apiFetch('/employees'),
+                apiFetch('/attendance/all?date=' + todayStr)
+              ]);
+              if (empRes.ok) allStaff = await empRes.json();
+              if (attRes.ok) {
+                const attData = await attRes.json();
+                attendanceRecords = attData.records || [];
+              }
+            } catch(e) {
+              console.error("Failed to load staff/attendance data", e);
+            }
+            
+            const staffWithAttendance = allStaff.map(s => {
+              const att = attendanceRecords.find(r => r.employee_name === s.name);
+              let clockIn = att && att.check_in ? att.check_in : '—';
+              let statusText = 'Off Shift';
+              let statusClass = 'off-shift';
+              let performance = '9.' + Math.floor(Math.random() * 9) + '/10';
+              
+              if (att && att.check_in && !att.check_out) {
+                statusText = 'On Shift';
+                statusClass = 'on-shift';
+              }
+              
+              return { ...s, clockIn, statusText, statusClass, performance };
+            }).filter(s => s.statusText === 'On Shift').slice(0, 5);
+
+            const staffBadge = document.querySelector('.staff-header .badge');
+            if (staffBadge) staffBadge.textContent = staffWithAttendance.length + ' Active';
+
+            if (staffWithAttendance.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Belum ada staff yang On Shift hari ini</td></tr>';
+            } else {
+              tbody.innerHTML = staffWithAttendance.map(s => `
+              <tr>
+                <td>
+                  <div class="emp-cell">
+                    <div class="emp-avatar" style="display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;">
+                      ${s.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+                    </div>
+                    ${s.name}
+                  </div>
+                </td>
+                <td style="text-transform: capitalize;">${s.role}</td>
+                <td>${s.clockIn}</td>
+                <td><span class="status-dot ${s.statusClass}"><span class="dot"></span>${s.statusText}</span></td>
+                <td style="text-align:right;"><span class="perf-value">${s.performance}</span></td>
+              </tr>
+            `).join('');
+            }
+        }
+      } catch (err) {
+        console.error('Error loadStats:', err);
+      }
+    }
+
+    // Panggil stat saat load
+    loadStats();
+    // Refresh tiap 30 detik
+    setInterval(loadStats, 30000);
+
+    // Active nav logic
+    document.querySelectorAll('.nav-link, .menu-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const group = item.classList.contains('nav-link') ? '.nav-link' : '.menu-item';
+        document.querySelectorAll(group).forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  </script>
+
+
+  <!-- ===== LOGOUT MODAL ===== -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="logout-modal">
+      <h3>Konfirmasi Logout</h3>
+      <p>Apakah Anda yakin ingin keluar dari sistem?</p>
+      <div class="logout-actions">
+        <button class="logout-btn btn-cancel" id="cancelLogoutBtn">Batal</button>
+        <button class="logout-btn btn-danger" id="confirmLogoutBtn">Ya, Logout</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>
